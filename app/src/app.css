@@ -1,0 +1,757 @@
+/*! Couleurs : Flexoki — Copyright (c) 2023 Steph Ango — licence MIT — https://stephango.com/flexoki */
+
+/*
+ * Le planning à fiches. Le suivi d'un projet est un panneau d'acier où chaque action est une fiche en
+ * T glissée dans la fente de son étape : on n'en voit que la tête, on la tire pour la lire. Les têtes
+ * de colonne sont des plaques d'encre ; le carton d'une fiche dit qui agit (orange : toi), sa bande
+ * dit où elle en est (rouge : elle bloque). Ni arrondi ni carte flottante : des fentes, des plaques,
+ * une seule ombre sous la fiche tirée. Couleurs Flexoki, polices Archivo Narrow, Public Sans et
+ * CaskaydiaCove : app/CREDITS.md.
+ */
+
+@font-face {
+	font-family: 'Archivo Narrow';
+	src: url('./polices/archivo-narrow-latin.woff2') format('woff2');
+	font-weight: 400 700;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+		U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Archivo Narrow';
+	src: url('./polices/archivo-narrow-latin-ext.woff2') format('woff2');
+	font-weight: 400 700;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020,
+		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'Public Sans';
+	src: url('./polices/public-sans-latin.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+		U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Public Sans';
+	src: url('./polices/public-sans-latin-ext.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020,
+		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'Public Sans';
+	src: url('./polices/public-sans-latin-italique.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+}
+/* CaskaydiaCove : les ^id, les branches, les commandes, et les pictogrammes Codicons. */
+@font-face {
+	font-family: 'CaskaydiaCove NF';
+	src: url('./polices/caskaydiacove-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'CaskaydiaCove NF';
+	src: url('./polices/caskaydiacove-bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+:root {
+	/* Le papier et l'encre de Flexoki (paper, base-50…700, black). */
+	--papier: #fffcf0;
+	--papier-2: #f2f0e5;
+	--papier-3: #e6e4d9;
+	--encre: #100f0f;
+	--encre-2: #575653;
+	--encre-3: #6f6e69;
+	--filet: #dad8ce;
+	--filet-fort: #9f9d96;
+
+	/* L'acier du panneau (base-200), où les fiches sont glissées. */
+	--acier: #cecdc3;
+	--acier-2: #b7b5ac;
+	/* Les plaques d'encre en tête de colonne ; le compte prend la teinte 400 de l'étape. */
+	--plaque: #100f0f;
+	--sur-plaque: #fffcf0;
+	--compte-ensuite: #b7b5ac;
+	--compte-cours: #879a39;
+	--compte-toi: #da702c;
+	--compte-verifier: #d0a215;
+	--compte-fait: #9f9d96;
+	--compte-bloque: #e8705f;
+	--compte-session: #ce5d97;
+
+	/* Le carton dit qui agit : orange-50 pour toi, papier pour Claude, papier-2 pour ce qui est fait. */
+	--carton: #fffcf0;
+	--carton-toi: #ffe7ce;
+	--carton-fait: #f2f0e5;
+	--fente: #9f9d96;
+	/* La bande dit où en est la fiche : les teintes 600 de Flexoki. */
+	--bande-bloque: #af3029;
+	--bande-toi: #bc5215;
+	--bande-cours: #66800b;
+	--bande-verifier: #ad8301;
+	--bande-ensuite: #b7b5ac;
+	--bande-fait: #cecdc3;
+	--bande-session: #a02f6f;
+
+	/* « + Fiche » : le seul bouton orange. */
+	--accent: #bc5215;
+	--accent-2: #9d4310;
+	--sur-accent: #fffcf0;
+
+	/* Les encres de texte : rouge ce qui bloque, orange tes gestes, jaune à vérifier, vert ce qui
+	   avance, cyan le code, bleu les écrits, violet l'histoire, magenta ce qui vient de Claude Code.
+	   Le jour, les teintes 600, et 700 où la 600 n'atteint pas 4,5:1 (jaune, vert, cyan). */
+	--rouge: #af3029;
+	--orange: #bc5215;
+	--jaune: #8e6b01;
+	--vert: #536907;
+	--cyan: #1c6c66;
+	--bleu: #205ea6;
+	--violet: #5e409d;
+	--magenta: #a02f6f;
+
+	/* La fiche tirée se soulève de sa fente. */
+	--ombre: 0 12px 28px -12px rgb(16 15 15 / 0.5), 0 2px 6px -2px rgb(16 15 15 / 0.2);
+
+	/* L'écran d'une session : Flexoki de nuit, de jour comme de nuit (Claude Code y dessine pour un
+	   fond sombre). Sa palette ANSI : les teintes 400, et 300 pour les vives. */
+	--ecran: #100f0f;
+	--ecran-encre: #cecdc3;
+	--ecran-gris: #878580;
+	--ecran-noir: #282726;
+	--ecran-blanc: #fffcf0;
+	--ecran-rouge: #d14d41;
+	--ecran-jaune: #d0a215;
+	--ecran-vert: #879a39;
+	--ecran-cyan: #3aa99f;
+	--ecran-bleu: #4385be;
+	--ecran-magenta: #ce5d97;
+	--ecran-vif-rouge: #e8705f;
+	--ecran-vif-jaune: #dfb431;
+	--ecran-vif-vert: #a0af54;
+	--ecran-vif-cyan: #5abdac;
+	--ecran-vif-bleu: #66a0c8;
+	--ecran-vif-magenta: #e47da8;
+	--ecran-selection: #d0a21566;
+
+	--police: 'Public Sans', system-ui, sans-serif;
+	--police-titre: 'Archivo Narrow', 'Public Sans', system-ui, sans-serif;
+	--police-code: 'CaskaydiaCove NF', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+	--taille: 15px;
+	--interligne: 1.5;
+	--mesure: 72ch;
+
+	--e1: 4px;
+	--e2: 8px;
+	--e3: 12px;
+	--e4: 16px;
+	--e5: 24px;
+	--e6: 32px;
+	--e7: 48px;
+
+	/* La barre du haut, et celle du bas au téléphone. */
+	--barre: 52px;
+	--barre-bas: 56px;
+
+	--sortie: cubic-bezier(0.16, 1, 0.3, 1);
+	color-scheme: light;
+}
+
+/* La nuit : l'acier presque noir, les plaques claires, les cartons sombres teintés. */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='clair']) {
+		--papier: #100f0f;
+		--papier-2: #1c1b1a;
+		--papier-3: #282726;
+		--encre: #cecdc3;
+		--encre-2: #9f9d96;
+		--encre-3: #878580;
+		--filet: #343331;
+		--filet-fort: #575653;
+		--acier: #1c1b1a;
+		--acier-2: #343331;
+		--plaque: #b7b5ac;
+		--sur-plaque: #100f0f;
+		--compte-ensuite: #403e3c;
+		--compte-cours: #403e3c;
+		--compte-toi: #403e3c;
+		--compte-verifier: #403e3c;
+		--compte-fait: #403e3c;
+		--compte-bloque: #403e3c;
+		--compte-session: #403e3c;
+		--carton: #282726;
+		--carton-toi: #3a2618;
+		--carton-fait: #201f1e;
+		--fente: #575653;
+		--bande-bloque: #d14d41;
+		--bande-toi: #da702c;
+		--bande-cours: #879a39;
+		--bande-verifier: #d0a215;
+		--bande-ensuite: #575653;
+		--bande-fait: #403e3c;
+		--bande-session: #ce5d97;
+		--accent: #da702c;
+		--accent-2: #ec8b49;
+		--sur-accent: #100f0f;
+		--rouge: #e8705f;
+		--orange: #da702c;
+		--jaune: #d0a215;
+		--vert: #879a39;
+		--cyan: #3aa99f;
+		--bleu: #66a0c8;
+		--violet: #8b7ec8;
+		--magenta: #ce5d97;
+		--ombre: 0 14px 30px -10px rgb(0 0 0 / 0.8), 0 2px 6px -2px rgb(0 0 0 / 0.5);
+		color-scheme: dark;
+	}
+}
+
+:root[data-theme='sombre'] {
+	--papier: #100f0f;
+	--papier-2: #1c1b1a;
+	--papier-3: #282726;
+	--encre: #cecdc3;
+	--encre-2: #9f9d96;
+	--encre-3: #878580;
+	--filet: #343331;
+	--filet-fort: #575653;
+	--acier: #1c1b1a;
+	--acier-2: #343331;
+	--plaque: #b7b5ac;
+	--sur-plaque: #100f0f;
+	--compte-ensuite: #403e3c;
+	--compte-cours: #403e3c;
+	--compte-toi: #403e3c;
+	--compte-verifier: #403e3c;
+	--compte-fait: #403e3c;
+	--compte-bloque: #403e3c;
+	--compte-session: #403e3c;
+	--carton: #282726;
+	--carton-toi: #3a2618;
+	--carton-fait: #201f1e;
+	--fente: #575653;
+	--bande-bloque: #d14d41;
+	--bande-toi: #da702c;
+	--bande-cours: #879a39;
+	--bande-verifier: #d0a215;
+	--bande-ensuite: #575653;
+	--bande-fait: #403e3c;
+	--bande-session: #ce5d97;
+	--accent: #da702c;
+	--accent-2: #ec8b49;
+	--sur-accent: #100f0f;
+	--rouge: #e8705f;
+	--orange: #da702c;
+	--jaune: #d0a215;
+	--vert: #879a39;
+	--cyan: #3aa99f;
+	--bleu: #66a0c8;
+	--violet: #8b7ec8;
+	--magenta: #ce5d97;
+	--ombre: 0 14px 30px -10px rgb(0 0 0 / 0.8), 0 2px 6px -2px rgb(0 0 0 / 0.5);
+	color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--papier);
+	color: var(--encre);
+	font-family: var(--police);
+	font-size: var(--taille);
+	line-height: var(--interligne);
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	scrollbar-color: var(--filet-fort) transparent;
+	scrollbar-width: thin;
+	caret-color: var(--encre);
+	-webkit-tap-highlight-color: transparent;
+}
+
+body {
+	margin: 0;
+	min-height: 100dvh;
+}
+
+::selection {
+	background: var(--carton-toi);
+	color: var(--encre);
+}
+
+:focus-visible {
+	outline: 2px solid var(--encre);
+	outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol {
+	margin: 0;
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--police-titre);
+	line-height: 1.15;
+	text-wrap: balance;
+}
+
+ul,
+ol {
+	padding: 0;
+	list-style: none;
+}
+
+a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	text-decoration-color: var(--filet-fort);
+}
+
+a:hover {
+	text-decoration-color: currentColor;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+	letter-spacing: inherit;
+}
+
+button {
+	cursor: pointer;
+}
+
+button:disabled {
+	cursor: progress;
+	opacity: 0.55;
+}
+
+/* Les pictogrammes : un glyphe Codicons de CaskaydiaCove, un seul trait. */
+.ico {
+	display: inline-block;
+	width: 1.15em;
+	font-family: var(--police-code);
+	text-align: center;
+	font-style: normal;
+	font-weight: 400;
+	line-height: 1;
+}
+
+/* Le code en ligne, les ^id et les branches : CaskaydiaCove, sur un papier à peine plus sombre. */
+code {
+	font-family: var(--police-code);
+	font-size: 0.86em;
+	background: var(--papier-2);
+	padding: 0 0.25em;
+	overflow-wrap: anywhere;
+}
+
+.id {
+	font-family: var(--police-code);
+	font-size: 0.78rem;
+	color: var(--encre-2);
+	white-space: nowrap;
+}
+
+.discret {
+	color: var(--encre-2);
+}
+
+.pale {
+	color: var(--encre-3);
+}
+
+.petit {
+	font-size: 0.87rem;
+}
+
+/*
+ * La plaque : la tête d'une colonne, d'une rangée, d'une section. Encre pleine, capitales étroites,
+ * le compte en CaskaydiaCove à la teinte de ce qu'elle range (`--compte`).
+ */
+.plaque {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--e2);
+	min-height: 34px;
+	padding: 4px var(--e3);
+	background: var(--plaque);
+	color: var(--sur-plaque);
+	font-family: var(--police-titre);
+	font-size: 0.95rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	line-height: 1.2;
+}
+
+.plaque .compte {
+	font-family: var(--police-code);
+	font-size: 0.8rem;
+	font-weight: 400;
+	letter-spacing: 0;
+	color: var(--compte, var(--sur-plaque));
+	font-variant-numeric: tabular-nums;
+}
+
+.plaque a,
+.plaque button {
+	color: inherit;
+}
+
+/*
+ * La tête de fiche en T : la bande (`--bande`), le ^id, le texte sur une ligne, la fente dessous.
+ * Le carton se règle par `.toi` / `.fait`.
+ */
+.tete-fiche {
+	position: relative;
+	display: grid;
+	grid-template-columns: 6px auto minmax(0, 1fr);
+	align-items: center;
+	min-height: 36px;
+	background: var(--carton);
+	color: var(--encre);
+	border: 1px solid var(--fente);
+	border-bottom-width: 3px;
+	text-decoration: none;
+	transition: background-color 0.15s var(--sortie);
+}
+
+.tete-fiche::before {
+	content: '';
+	align-self: stretch;
+	background: var(--bande, var(--bande-ensuite));
+}
+
+.tete-fiche > .id {
+	padding: 0 7px 0 8px;
+}
+
+.tete-fiche > .texte {
+	padding: 6px var(--e2) 6px 0;
+	font-size: 0.93rem;
+	line-height: 1.35;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.tete-fiche.toi {
+	background: var(--carton-toi);
+}
+
+.tete-fiche.fait {
+	background: var(--carton-fait);
+	color: var(--encre-2);
+}
+
+.tete-fiche.bloque > .texte {
+	font-weight: 600;
+}
+
+a.tete-fiche:hover {
+	background: color-mix(in oklab, var(--carton) 88%, var(--encre));
+}
+
+a.tete-fiche.toi:hover {
+	background: color-mix(in oklab, var(--carton-toi) 90%, var(--bande-toi));
+}
+
+a.tete-fiche.fait:hover {
+	background: color-mix(in oklab, var(--carton-fait) 90%, var(--encre));
+}
+
+.b-bloque {
+	--bande: var(--bande-bloque);
+}
+.b-toi {
+	--bande: var(--bande-toi);
+}
+.b-cours {
+	--bande: var(--bande-cours);
+}
+.b-verifier {
+	--bande: var(--bande-verifier);
+}
+.b-ensuite {
+	--bande: var(--bande-ensuite);
+}
+.b-fait {
+	--bande: var(--bande-fait);
+}
+.b-session {
+	--bande: var(--bande-session);
+}
+
+/* Les boutons : rectangles nets, Archivo Narrow ; le principal à l'encre, « + Fiche » à l'orange. */
+.bouton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--e2);
+	min-height: 40px;
+	padding: 0 var(--e3);
+	border: 1px solid var(--filet-fort);
+	background: var(--papier);
+	color: var(--encre);
+	font-family: var(--police-titre);
+	font-size: 0.97rem;
+	font-weight: 600;
+	line-height: 1.1;
+	text-decoration: none;
+	white-space: nowrap;
+	transition:
+		background-color 0.15s var(--sortie),
+		border-color 0.15s var(--sortie);
+}
+
+.bouton:hover:not(:disabled) {
+	background: var(--papier-2);
+	border-color: var(--encre-2);
+}
+
+.bouton.plein {
+	background: var(--encre);
+	border-color: var(--encre);
+	color: var(--papier);
+	font-weight: 700;
+}
+
+.bouton.plein:hover:not(:disabled) {
+	background: var(--encre-2);
+	border-color: var(--encre-2);
+}
+
+.bouton.accent {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--sur-accent);
+	font-weight: 700;
+}
+
+.bouton.accent:hover:not(:disabled) {
+	background: var(--accent-2);
+	border-color: var(--accent-2);
+}
+
+.bouton.nu {
+	background: transparent;
+	border-color: transparent;
+}
+
+.bouton.nu:hover:not(:disabled) {
+	background: color-mix(in oklab, currentColor 8%, transparent);
+	border-color: transparent;
+}
+
+/* Les champs : un filet dessous, rien autour. */
+.champ {
+	background: transparent;
+	border: 0;
+	border-bottom: 1px solid var(--filet-fort);
+	border-radius: 0;
+	padding: var(--e1) 0;
+	min-height: 38px;
+}
+
+.champ:focus {
+	outline: none;
+	border-bottom-color: var(--encre);
+	box-shadow: 0 1px 0 var(--encre);
+}
+
+.champ::placeholder {
+	color: var(--encre-3);
+}
+
+select.champ {
+	padding-right: var(--e2);
+	cursor: pointer;
+}
+
+select.champ option {
+	background: var(--papier);
+	color: var(--encre);
+}
+
+/* Les encres de texte ; `--teinte` pour ce qui la relit. */
+.t-rouge {
+	--teinte: var(--rouge);
+	color: var(--teinte);
+}
+.t-orange {
+	--teinte: var(--orange);
+	color: var(--teinte);
+}
+.t-jaune {
+	--teinte: var(--jaune);
+	color: var(--teinte);
+}
+.t-vert {
+	--teinte: var(--vert);
+	color: var(--teinte);
+}
+.t-cyan {
+	--teinte: var(--cyan);
+	color: var(--teinte);
+}
+.t-bleu {
+	--teinte: var(--bleu);
+	color: var(--teinte);
+}
+.t-violet {
+	--teinte: var(--violet);
+	color: var(--teinte);
+}
+.t-magenta {
+	--teinte: var(--magenta);
+	color: var(--teinte);
+}
+
+/* L'état d'un projet : vert s'il avance ; en ligne à l'encre ; idée, en pause et archivé pâles. */
+.e-en-cours {
+	color: var(--vert);
+}
+.e-en-ligne {
+	color: var(--encre);
+}
+.e-idee,
+.e-en-pause,
+.e-archive {
+	color: var(--encre-3);
+}
+
+/* Un sous-titre dans une section. */
+.sous {
+	display: flex;
+	gap: var(--e2);
+	align-items: baseline;
+	margin: var(--e5) 0 var(--e2);
+	font-size: 1.05rem;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+/* Des lignes séparées par un filet. */
+.lignes > li {
+	padding: var(--e3) 0;
+	border-top: 1px solid var(--filet);
+}
+
+.lignes > li:last-child {
+	border-bottom: 1px solid var(--filet);
+}
+
+/* Les jetons du suivi : @qui, ~branche, → lien ; rouge ce qui bloque, orange tes gestes. */
+.jeton {
+	color: var(--encre-2);
+	white-space: nowrap;
+}
+
+.jeton.fort {
+	color: var(--orange);
+	font-weight: 700;
+}
+
+.jeton.bloque {
+	color: var(--rouge);
+	font-weight: 700;
+}
+
+.jeton.verifier {
+	color: var(--jaune);
+}
+
+.jeton.geste {
+	color: var(--orange);
+}
+
+/* Le texte cité d'une session : en italique, sur deux lignes au plus. */
+.cite {
+	font-style: italic;
+	color: var(--encre-2);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+}
+
+.erreur {
+	border: 1px solid var(--rouge);
+	background: var(--papier);
+	padding: var(--e2) var(--e3);
+	margin: var(--e3) 0;
+	overflow-wrap: anywhere;
+}
+
+.erreur::before {
+	content: '\ea87';
+	font-family: var(--police-code);
+	margin-right: var(--e2);
+	color: var(--rouge);
+}
+
+/* L'attente : des têtes de fiche vides, à la place de celles qui arrivent. */
+.squelette {
+	min-height: 36px;
+	background: color-mix(in oklab, var(--carton) 70%, var(--acier));
+	border: 1px solid color-mix(in oklab, var(--fente) 50%, var(--acier));
+	border-bottom-width: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.squelette {
+		animation: attente 1.2s ease-in-out infinite alternate;
+	}
+}
+
+@keyframes attente {
+	to {
+		opacity: 0.55;
+	}
+}
+
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

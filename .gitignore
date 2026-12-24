@@ -1,0 +1,7 @@
+node_modules/
+app/build/
+app/build-demo/
+app/.svelte-kit/
+*.log
+app/.impeccable/review/
+.claude/worktrees/

@@ -1,0 +1,17 @@
+{
+	"name": "@jc/shared",
+	"private": true,
+	"version": "0.0.1",
+	"type": "module",
+	"exports": {
+		"./*": "./src/*"
+	},
+	"scripts": {
+		"check": "tsc -p . --noEmit",
+		"test": "node --test 'tests/**/*.test.ts'"
+	},
+	"devDependencies": {
+		"@types/node": "^24.19.2",
+		"typescript": "^6.0.3"
+	}
+}

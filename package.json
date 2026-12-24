@@ -1,0 +1,31 @@
+{
+	"name": "jean-claude",
+	"private": true,
+	"version": "0.0.1",
+	"type": "module",
+	"packageManager": "pnpm@11.4.0",
+	"engines": {
+		"node": ">=24"
+	},
+	"scripts": {
+		"check": "pnpm -r check",
+		"test": "pnpm -r test",
+		"build": "pnpm --filter @jc/app build",
+		"dev": "pnpm --filter @jc/app dev",
+		"demo": "pnpm --filter @jc/app demo",
+		"build:demo": "pnpm --filter @jc/app build:demo",
+		"hub": "node --disable-warning=ExperimentalWarning hub/src/main.ts",
+		"installer": "node --disable-warning=ExperimentalWarning hub/src/cli.ts installer",
+		"desinstaller": "node hub/src/cli.ts desinstaller",
+		"lien": "node hub/src/cli.ts lien",
+		"decouvrir": "node hub/src/cli.ts decouvrir",
+		"uninstaller": "node hub/src/cli.ts desinstaller",
+		"url": "node hub/src/cli.ts lien",
+		"discover": "node hub/src/cli.ts decouvrir",
+		"format": "prettier --write ."
+	},
+	"devDependencies": {
+		"prettier": "^3.8.3",
+		"prettier-plugin-svelte": "^4.1.0"
+	}
+}
