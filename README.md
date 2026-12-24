@@ -12,9 +12,6 @@ you, with the commands ready to copy.
 > the documentation for contributors are in French. This page, [the tracking format](docs/format.en.md),
 > [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md) are in English.
 
-Jean-Claude is an independent project, neither made nor endorsed by Anthropic or by OpenCode. "Claude" and
-"Claude Code" are Anthropic's trademarks.
-
 ## Try it without installing anything
 
 You need Node 24 and [pnpm](https://pnpm.io/installation).
