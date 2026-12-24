@@ -68,6 +68,10 @@ test(
 			return c.endsWith(unite) && c;
 		});
 		assert.equal((await readFile(`/sys/fs/cgroup${chez}/memory.max`, 'utf8')).trim(), '67108864');
+		const echange = await readFile(`/sys/fs/cgroup${chez}/memory.swap.max`, 'utf8').catch(
+			() => '0'
+		);
+		assert.equal(echange.trim(), '0', 'pas de swap où déborder');
 
 		await writeFile(join(d, 'mange'), '');
 		await jusqua(() => existsSync(join(d, 'fini')));

@@ -104,11 +104,19 @@ export async function mettreEnScope(
 			...proprietes.flat(),
 			'0'
 		]);
+	// `MemoryMax` ne compte pas le swap : sans l'autre plafond, un test glouton y déborde au lieu de mourir.
+	const plafond =
+		memoire === null
+			? []
+			: [
+					['MemoryMax', 't', String(memoire)],
+					['MemorySwapMax', 't', '0']
+				];
 	const base = [
 		['Description', 's', description],
 		['PIDs', 'au', String(pids.length), ...pids.map(String)],
 		['CollectMode', 's', 'inactive-or-failed'],
-		...(memoire === null ? [] : [['MemoryMax', 't', String(memoire)]])
+		...plafond
 	];
 	// systemd 253 et suivants arrêtent tout un scope dès qu'un de ses processus manque de mémoire ;
 	// on garde la session. Avant, la propriété n'existe pas pour un scope, et ce n'est pas le cas.
